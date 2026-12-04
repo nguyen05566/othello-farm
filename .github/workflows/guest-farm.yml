@@ -8,6 +8,9 @@ on:
       minutes:
         description: "Số phút chạy mỗi job"
         default: "330"
+      gist_raw:
+        description: "URL raw gist bảng chủ (trống = dùng secret GIST_RAW_URL)"
+        default: ""
 
 jobs:
   farm:
@@ -34,8 +37,7 @@ jobs:
 
       - name: farm
         env:
-          GAME8_STATE_JSON: ${{ secrets.GAME8_STATE_JSON }}
-          GIST_RAW_URL: ${{ secrets.GIST_RAW_URL }}
+          GIST_RAW_URL: ${{ inputs.gist_raw || secrets.GIST_RAW_URL }}
         run: |
           python3 bot/gh_guest.py \
             --shard ${{ matrix.shard }} \

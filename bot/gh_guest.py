@@ -49,15 +49,17 @@ def main():
     state_json = os.environ.get("GAME8_STATE_JSON", "")
     if state_json and not os.path.exists(a.state):
         open(a.state, "w").write(state_json)
-    if not os.path.exists(a.state):
-        sys.exit("thiếu GAME8_STATE_JSON (secret) — xem setup/dump_state.py")
+    state_file = ""
+    if os.path.exists(a.state):
+        st = json.load(open(a.state))
+        hosts = " ".join(sorted({o.get("origin", "") for o in st.get("origins", [])}))
+        print(f"[state] cookies={len(st.get('cookies', []))} origins={hosts}", flush=True)
+        state_file = a.state
+    else:
+        print("[state] không có state — dùng profile mới (bridge tự lấy JWT)", flush=True)
 
     base = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / f"fleet_s{a.shard}"
     base.mkdir(parents=True, exist_ok=True)
-
-    st = json.load(open(a.state))
-    hosts = " ".join(sorted({o.get("origin", "") for o in st.get("origins", [])}))
-    print(f"[state] cookies={len(st.get('cookies', []))} origins={hosts}", flush=True)
 
     owner_log = "/tmp/othello.log"
     open(owner_log, "w").close()
@@ -65,11 +67,12 @@ def main():
     threading.Thread(target=sync_gist, args=(a.gist_raw, owner_log, stop), daemon=True).start()
 
     env = dict(os.environ)
+    if state_file:
+        env["GVH_STATE_JSON"] = state_file
     env.update(
         FLEET_BASE=str(base),
         SLOTS=str(a.slots),
         OWNER_LOG=owner_log,
-        GVH_STATE_JSON=a.state,
         PYTHONUNBUFFERED="1",
     )
     print(f"[gh_guest] shard={a.shard} slots={a.slots} minutes={a.minutes} base={base}", flush=True)
