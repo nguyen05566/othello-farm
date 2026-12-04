@@ -5,6 +5,7 @@ Chạy 1 lần trên máy đang có profile game8 đã đăng nhập (vd Cloud S
     python3 setup/dump_state.py /tmp/game8_state.json
 Rồi dán nội dung file làm GitHub secret GAME8_STATE_JSON.
 """
+import fcntl
 import json
 import os
 import sys
@@ -15,6 +16,8 @@ from playwright.sync_api import sync_playwright
 def main():
     prof = os.environ.get("GVH_PROFILE", os.path.expanduser("~/.cache/gvh_profile_game8"))
     out = sys.argv[1] if len(sys.argv) > 1 else "/tmp/game8_state.json"
+    lock = open(os.environ.get("BRIDGE_LOCK", "/tmp/bridge.lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
     with sync_playwright() as pw:
         ctx = pw.chromium.launch_persistent_context(prof, headless=True)
         st = ctx.storage_state()
