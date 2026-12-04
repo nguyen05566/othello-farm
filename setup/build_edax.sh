@@ -54,6 +54,6 @@ chmod +x "$OUT/lEdax"
 
 echo "--- smoke test (setboard + genmove) ---"
 ( cd "$OUT" && printf 'setboard ---------------------------OX------XO---------------------------*\ngenmove b\nquit\n' \
-  | ./lEdax ) | tee /tmp/edax_smoke.txt
+  | ./lEdax -gtp ) | tee /tmp/edax_smoke.txt
 grep -qE '^= [a-h][1-8]' /tmp/edax_smoke.txt
 echo "EDAX OK ($ARCH)"
