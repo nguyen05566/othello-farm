@@ -53,7 +53,19 @@ cp "$SRC/bin/lEdax-$ARCH" "$OUT/lEdax"
 chmod +x "$OUT/lEdax"
 
 echo "--- smoke test (setboard + genmove) ---"
-( cd "$OUT" && printf 'setboard ---------------------------OX------XO---------------------------*\ngenmove b\nquit\n' \
-  | ./lEdax -gtp ) | tee /tmp/edax_smoke.txt
+SMOKE_IN='protocol_version
+name
+setboard ---------------------------OX------XO---------------------------*
+showboard
+genmove b
+quit'
+rc=0
+( cd "$OUT" && printf '%s\n' "$SMOKE_IN" | ./lEdax -gtp > /tmp/edax_smoke.txt 2>/tmp/edax_smoke.err ) || rc=$?
+echo "edax_rc=$rc"
+echo "--- stdout ---"
+cat -A /tmp/edax_smoke.txt || true
+echo "--- stderr ---"
+cat /tmp/edax_smoke.err || true
+[ "$rc" -eq 0 ]
 grep -qE '^= [a-h][1-8]' /tmp/edax_smoke.txt
 echo "EDAX OK ($ARCH)"
