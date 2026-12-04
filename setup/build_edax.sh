@@ -45,6 +45,7 @@ print("patched gtp.c")
 PY
 
 cd "$SRC/src"
+mkdir -p "$SRC/bin"
 make clean >/dev/null 2>&1 || true
 make build ARCH="$ARCH" OS=linux CC=gcc
 mkdir -p "$OUT"
