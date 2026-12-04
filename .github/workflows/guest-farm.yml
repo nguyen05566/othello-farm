@@ -8,6 +8,9 @@ on:
       minutes:
         description: "Số phút chạy mỗi job"
         default: "330"
+      matrix:
+        description: 'Danh sách shard, vd [1] hoặc [1,2,3,4,5]'
+        default: "[1,2,3,4,5]"
       gist_raw:
         description: "URL raw gist bảng chủ (trống = dùng secret GIST_RAW_URL)"
         default: ""
@@ -19,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: ${{ fromJSON(inputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
 
