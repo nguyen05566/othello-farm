@@ -1,0 +1,43 @@
+name: guest-farm
+on:
+  workflow_dispatch:
+    inputs:
+      slots:
+        description: "Số slot mỗi shard (bot con)"
+        default: "4"
+      minutes:
+        description: "Số phút chạy mỗi job"
+        default: "330"
+
+jobs:
+  farm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: deps
+        run: |
+          python -m pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: build edax (patched setboard)
+        run: bash setup/build_edax.sh
+
+      - name: farm
+        env:
+          GAME8_STATE_JSON: ${{ secrets.GAME8_STATE_JSON }}
+          GIST_RAW_URL: ${{ secrets.GIST_RAW_URL }}
+        run: |
+          python3 bot/gh_guest.py \
+            --shard ${{ matrix.shard }} \
+            --slots ${{ inputs.slots || '4' }} \
+            --minutes ${{ inputs.minutes || '330' }}
